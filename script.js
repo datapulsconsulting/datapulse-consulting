@@ -19,6 +19,49 @@ document.querySelectorAll("#year").forEach((year) => {
   year.textContent = new Date().getFullYear();
 });
 
+const valuesList = document.querySelector("#values-list");
+if (valuesList) {
+  const valueExplanations = {
+    excellence: "Pour DATA PULSE CONSULTING, l’excellence consiste à conduire chaque mission avec rigueur, à vérifier la qualité des données et des analyses, et à fournir des livrables clairs, utiles et adaptés aux besoins des partenaires.",
+    innovation: "L’innovation, c’est mobiliser les méthodes, les outils numériques et les idées nouvelles qui répondent concrètement aux réalités des organisations et des territoires, sans adopter la technologie pour elle-même.",
+    integrite: "L’intégrité guide notre manière de travailler : présenter des analyses objectives, expliquer nos méthodes et leurs limites, et agir avec honnêteté dans les relations avec nos partenaires.",
+    impact: "Nous cherchons à transformer les données et les études en décisions et en actions utiles, puis à contribuer à des résultats concrets pour les organisations et les communautés qu’elles accompagnent.",
+    collaboration: "Nous construisons les solutions avec nos partenaires et leurs équipes, en écoutant leurs besoins, en valorisant les compétences locales et en partageant les savoir-faire.",
+    confidentialite: "Les informations confiées au cabinet sont traitées avec discrétion et utilisées dans le cadre des besoins convenus. La confidentialité protège la confiance de nos partenaires et des personnes concernées."
+  };
+  const valueButtons = Array.from(valuesList.querySelectorAll("button[data-value]"));
+  const explanationTitle = document.querySelector("#value-explanation-title");
+  const explanationText = document.querySelector("#value-explanation-text");
+
+  valuesList.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-value]");
+    if (!button || !valuesList.contains(button)) return;
+    const explanation = valueExplanations[button.dataset.value];
+    if (!explanation) {
+      console.error(`Explication manquante pour la valeur « ${button.dataset.value} ».`);
+      return;
+    }
+
+    valueButtons.forEach((valueButton) => {
+      valueButton.setAttribute("aria-pressed", String(valueButton === button));
+    });
+    explanationTitle.textContent = button.textContent.trim();
+    explanationText.textContent = explanation;
+  });
+}
+
+const presidentMessageToggle = document.querySelector("#president-message-toggle");
+const presidentMessagePanel = document.querySelector("#president-message-panel");
+if (presidentMessageToggle && presidentMessagePanel) {
+  presidentMessageToggle.addEventListener("click", () => {
+    const isExpanded = presidentMessageToggle.getAttribute("aria-expanded") === "true";
+    presidentMessageToggle.setAttribute("aria-expanded", String(!isExpanded));
+    presidentMessagePanel.hidden = isExpanded;
+    presidentMessageToggle.textContent = isExpanded ? "Lire le mot du Président" : "Masquer le mot du Président";
+    if (!isExpanded) presidentMessagePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
 const contactForm = document.querySelector("#contact-form");
 if (contactForm) {
   contactForm.addEventListener("submit", (event) => {
@@ -32,47 +75,4 @@ if (contactForm) {
     status.textContent = "WhatsApp va s’ouvrir avec votre message prérempli. Vérifiez-le puis appuyez sur Envoyer.";
     window.location.href = `https://wa.me/23563371465?text=${body}`;
   });
-}
-
-const catalogSearch = document.querySelector("#catalog-search");
-if (catalogSearch) {
-  const chips = document.querySelectorAll(".filter-chip");
-  const poles = document.querySelectorAll(".catalog-pole");
-  const count = document.querySelector("#catalog-count");
-  const empty = document.querySelector("#catalog-empty");
-  const normalize = (text) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  let activeFilter = "all";
-
-  const applyFilters = () => {
-    const terms = normalize(catalogSearch.value.trim()).split(/\s+/).filter(Boolean);
-    let visible = 0;
-    poles.forEach((pole) => {
-      const poleMatches = activeFilter === "all" || pole.dataset.pole === activeFilter;
-      let poleVisible = 0;
-      pole.querySelectorAll(".course-card").forEach((card) => {
-        const haystack = normalize(card.dataset.search);
-        const show = poleMatches && terms.every((term) => haystack.includes(term));
-        card.hidden = !show;
-        if (show) poleVisible += 1;
-      });
-      pole.querySelectorAll(".pole-sub").forEach((sub) => {
-        const list = sub.nextElementSibling;
-        sub.hidden = !list || !list.querySelector(".course-card:not([hidden])");
-      });
-      pole.hidden = poleVisible === 0;
-      visible += poleVisible;
-    });
-    count.textContent = `${visible} formation${visible > 1 ? "s" : ""} affichée${visible > 1 ? "s" : ""}`;
-    empty.hidden = visible !== 0;
-  };
-
-  chips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      activeFilter = chip.dataset.filter;
-      chips.forEach((other) => other.setAttribute("aria-pressed", String(other === chip)));
-      applyFilters();
-    });
-  });
-  catalogSearch.addEventListener("input", applyFilters);
-  applyFilters();
 }
